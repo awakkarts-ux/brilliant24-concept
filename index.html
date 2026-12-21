@@ -1,4 +1,21 @@
-<!doctype html><html lang="ru"><head><meta name=robots content=noindex,nofollow><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>REINA · Brilliant24</title><style>/* inter-cyrillic-ext-wght-normal */
+<!doctype html><html lang="ru"><head><meta name=robots content=noindex,nofollow><script>window.softPhoto=(img,src)=>{
+ if(img.getAttribute('src')===src)return;
+ const host=img.parentElement;
+ if(img.complete&&img.naturalWidth&&img.width&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const frame=img.getBoundingClientRect(),base=host.getBoundingClientRect(),style=getComputedStyle(img);
+ host.querySelector('.lastFrame')?.remove();
+ if(getComputedStyle(host).position==='static')host.style.position='relative';
+ const layer=document.createElement('span');layer.className='lastFrame';
+ Object.assign(layer.style,{position:'absolute',inset:'0',overflow:'hidden',pointerEvents:'none',zIndex:1,background:'#fff'});
+ const copy=new Image();copy.alt='';copy.src=img.src;
+ copy.style.cssText='position:absolute!important;inset:auto!important;scale:none!important;transform:none!important;max-width:none!important;max-height:none!important;margin:0!important;';
+ for(const [prop,value] of Object.entries({left:frame.left-base.left,top:frame.top-base.top,width:frame.width,height:frame.height}))copy.style.setProperty(prop,value+'px','important');
+ copy.style.setProperty('object-fit',style.objectFit,'important');copy.style.objectPosition=style.objectPosition;
+ layer.append(copy);host.append(layer);
+ if(host.classList.contains('pd-dialog-content'))layer.style.bottom=Math.max(0,base.bottom-frame.bottom)+'px';
+ img.src=src;img.decode().catch(()=>{}).then(()=>{if(layer.isConnected)layer.animate([{opacity:1},{opacity:0}],{duration:380,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>layer.remove()})
+ }else img.src=src
+};</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>REINA · Brilliant24</title><style>/* inter-cyrillic-ext-wght-normal */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -454,7 +471,59 @@ body dialog[open].leaving>*{animation:fadePanel .23s ease both!important}
 @keyframes foldPanel{from{clip-path:inset(-4rem -5rem 0 0 round var(--round));opacity:1}55%{opacity:1}to{clip-path:inset(-4rem -5rem 100% 0 round var(--round));opacity:0}}
 @keyframes fadePanel{from{opacity:1}to{opacity:0;translate:0 -.8rem}}
 @media(prefers-reduced-motion:reduce){body dialog[open].leaving,body dialog[open].leaving>*{animation:none!important}}
-</style></head><body class="product"><header class="siteHead"></header><main class="pd-page">
+</style></head><body class="product"><style>
+#arrival,#curtain{position:fixed;inset:0;z-index:2147483646;background:white;display:grid;place-items:center;pointer-events:auto}
+#arrival figure{margin:0;display:grid;justify-items:center;gap:clamp(24px,4vh,42px);color:#006962}
+#arrival svg{width:clamp(130px,min(37vw,25vh),220px);height:auto;display:block}
+#arrival output{font:400 clamp(22px,2vw,30px)/1 Arial,sans-serif;letter-spacing:-.045em;color:#363e48;font-variant-numeric:tabular-nums}
+#arrival.returning figure{display:none}
+
+@media(prefers-reduced-motion:reduce){#arrival,#curtain{display:none}}
+</style>
+<div id="arrival" aria-hidden="true"><figure><svg viewBox="-320 -340 640 680" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-dasharray="100" stroke-dashoffset="100"><g transform="rotate(19) scale(.93)"><polygon pathLength="100" data-from="0" data-to="57" points="-157,-295 157,-295 235,-217 235,217 157,295 -157,295 -235,217 -235,-217"/><polygon pathLength="100" data-from="9" data-to="66" points="-142,-266 142,-266 212,-196 212,196 142,266 -142,266 -212,196 -212,-196"/><polygon pathLength="100" data-from="18" data-to="75" points="-127,-237 127,-237 189,-175 189,175 127,237 -127,237 -189,175 -189,-175"/><polygon pathLength="100" data-from="27" data-to="84" points="-112,-208 112,-208 166,-154 166,154 112,208 -112,208 -166,154 -166,-154"/><polygon pathLength="100" data-from="36" data-to="93" points="-97,-179 97,-179 143,-133 143,133 97,179 -97,179 -143,133 -143,-133"/><path pathLength="100" data-from="30" data-to="65" d="M-157 -295 L-97,-179"/><path pathLength="100" data-from="35" data-to="70" d="M157 -295 L97,-179"/><path pathLength="100" data-from="40" data-to="75" d="M235 -217 L143,-133"/><path pathLength="100" data-from="45" data-to="80" d="M235 217 L143,133"/><path pathLength="100" data-from="50" data-to="85" d="M157 295 L97,179"/><path pathLength="100" data-from="55" data-to="90" d="M-157 295 L-97,179"/><path pathLength="100" data-from="60" data-to="95" d="M-235 217 L-143,133"/><path pathLength="100" data-from="65" data-to="100" d="M-235 -217 L-143,-133"/></g></svg><output>00%</output></figure></div>
+<script>
+(()=>{
+const page=document.getElementById('arrival'),counter=page.querySelector('output'),start=performance.now(),key='br24-transition',ease='cubic-bezier(.76,0,.24,1)';
+const facets=page.querySelectorAll('[data-from]');
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let returning=false,ready=false,busy=false;
+try{returning=Date.now()-Number(sessionStorage.getItem(key))<30000;sessionStorage.removeItem(key)}catch{}
+if(returning){page.classList.add('returning');history.scrollRestoration='manual';scrollTo(0,0)}
+const clear=()=>page.remove();
+setTimeout(clear,8500);
+function reveal(){
+ if(!page.isConnected)return;
+ if(reduced)return clear();
+ if(returning)scrollTo(0,0);
+ const config={duration:600,easing:ease,fill:'forwards'};
+ page.animate([{transform:'translateY(0)'},{transform:'translateY(-101%)'}],config).onfinish=clear;
+ document.querySelector('.pd-page')?.animate([{translate:'0 6vh',opacity:.45},{translate:'0 0',opacity:1}],config)
+}
+function progress(t){
+ if(!page.isConnected)return;
+ const elapsed=Math.max(0,t-start),n=Math.min(ready?100:94,Math.floor(100*(1-(1-Math.min(1,elapsed/1650))**1.25)));
+ for(const el of facets)el.style.strokeDashoffset=100-Math.max(0,Math.min(100,(n-el.dataset.from)*100/(el.dataset.to-el.dataset.from)));
+ counter.textContent=String(n).padStart(2,'0')+'%';
+ if(n<100)requestAnimationFrame(progress);else setTimeout(reveal,240)
+}
+if(!returning&&!reduced)requestAnimationFrame(progress);
+document.addEventListener('DOMContentLoaded',async()=>{
+ const img=document.querySelector('.pd-photo-main img');
+ await Promise.race([Promise.allSettled([document.fonts.ready,img?.decode()]),new Promise(r=>setTimeout(r,3000))]);
+ ready=true;if(returning||reduced)reveal();
+});
+document.addEventListener('click',e=>{
+ if(!e.target.closest('.catalogTile'))return;
+ e.preventDefault();e.stopImmediatePropagation();if(busy)return;busy=true;
+ const go=()=>{try{sessionStorage.setItem(key,String(Date.now()))}catch{}location.reload()};
+ if(reduced)return go();
+ const cover=document.createElement('div');cover.id='curtain';document.body.append(cover);
+ document.querySelector('.navPop[open]')?.close();
+ document.querySelector('.pd-page').animate([{translate:'0 0',opacity:1},{translate:'0 -6vh',opacity:.4}],{duration:540,easing:ease,fill:'forwards'});
+ cover.animate([{transform:'translateY(101%)'},{transform:'translateY(0)'}],{duration:540,easing:ease,fill:'forwards'}).finished.then(go)
+},true)
+})();
+</script><header class="siteHead"></header><main class="pd-page">
   <div class="pd-top">Украшения　 /　 Кольца　 /　 REINA</div>
   <div class="pd-layout"><section class="pd-info"><div class="pd-heading"><p class="pd-kicker">Кольцо с бриллиантом</p><h1>REINA</h1><p class="pd-summary">Бриллиант изумрудной огранки в оправе из белого золота или платины.</p></div><div class="pd-specs"><div><span>Тип изделия</span><strong>Солитер</strong></div><div><span>Огранка</span><strong class="pd-spec-shape">Изумруд</strong></div><div><span>Масса камня</span><strong class="pd-spec-mass">1–5 кт</strong></div></div><div class="pd-more"><details><summary>Об изделии</summary><p>Кольцо изготавливается на заказ. Вес металла и стоимость оправы пересчитываются при выборе бриллианта.</p></details><details><summary>Что входит в стоимость?</summary><p>Цена готового изделия складывается из стоимости бриллианта и оправы под него. Итог можно уточнить с ювелиром.</p></details></div><div class="pd-tools"><button data-fav="reina" aria-label="В избранное" class="pd-tool-fav"></button><button data-compare="reina" aria-label="Сравнить" class="pd-tool-compare"></button></div></section>
     <div class="pd-gallery" aria-label="Фотографии кольца">
@@ -647,7 +716,7 @@ area.onclick=ev=>{if(ev.target.closest('.catalogTile'))document.querySelector('.
 });
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 for(const d of document.querySelectorAll('.sheet,.navPop,.pd-dialog')){
-const close=d.close.bind(d);d.close=()=>{if(!d.open||d.classList.contains('leaving'))return;if(reduce.matches)return close();d.classList.add('leaving');setTimeout(()=>{close();d.classList.remove('leaving')},505)};
+const close=d.close.bind(d);d.close=()=>{if(!d.open||d.classList.contains('leaving'))return;if(reduce.matches||innerWidth<=767&&!d.matches(".pd-dialog"))return close();d.classList.add('leaving');setTimeout(()=>{close();d.classList.remove('leaving')},505)};
 d.addEventListener('cancel',e=>{e.preventDefault();d.close()})
 }
 for(const det of document.querySelectorAll('.pd-more details')){
@@ -724,7 +793,7 @@ anim.onfinish=()=>{det.open=expanded;anim=null};
     const photo = photos[photoIndex];
     const main = $('.pd-photo-main');
 
-    main.querySelector('img').src = assets[photo.src];
+    window.softPhoto(main.querySelector('img'),assets[photo.src]);
     main.querySelector('img').alt = 'REINA · ' + photo.label;
     main.classList.toggle('pd-lifestyle', photoIndex >= 3);
     $('.pd-index').textContent = String(photoIndex + 1).padStart(2, '0') + ' / 05';
@@ -734,7 +803,7 @@ anim.onfinish=()=>{det.open=expanded;anim=null};
     });
     if (dialog.open && dialogMode === 'photo') {
       title.textContent = photo.label;
-      content.querySelector('img').src = assets[photo.src];
+      window.softPhoto(content.querySelector('img'),assets[photo.src]);
       content.querySelector('img').alt = photo.label;
     }
   }
@@ -1069,7 +1138,7 @@ document.addEventListener('click',e=>{
  if(k==='service'||k==='house')list(area);
  if(area.querySelector('.catalogTile')){
  area.onclick=null;
- area.querySelectorAll('.catalogTile').forEach(el=>{const x=window.catalog.find(y=>y.id===el.dataset.quick);el.removeAttribute('data-quick');el.onclick=null;el.setAttribute("aria-disabled","true");el.style.cursor="default"});arrows(area)
+ area.querySelectorAll('.catalogTile').forEach(el=>{const x=window.catalog.find(y=>y.id===el.dataset.quick);el.removeAttribute('data-quick');el.style.cursor="pointer";el.setAttribute("aria-label",el.innerText+" — открыть демо REINA")});arrows(area)
  }
 });
 function favorites(){
@@ -1223,6 +1292,86 @@ body .line .undoFav button{width:auto;height:auto}
 body .sheet .compareGrid{scroll-snap-type:none;scroll-behavior:auto}
 body .sheet .cartList{scroll-behavior:auto}
 @media(pointer:coarse){body .sheet .compareGrid{scroll-snap-type:x proximity}}
+body .cartList .line{grid-template-columns:24% minmax(0,1fr);padding-right:0}
+body .cartList .line .cartDrop{position:absolute;top:1rem;right:0}
+body .cartList .line>div:nth-child(2)>:is(b,small){display:block;padding-right:2.6rem}
+@media(min-width:768px){body .cartList .line:first-child .cartDrop{top:0}}
+.mobileExit{display:none}
+@media(max-width:767px){
+body .cartList .line{grid-template-columns:19% minmax(0,1fr)}
+body header.siteHead{background:rgba(255,255,255,.95)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body #glass{width:min(16.5rem,calc(100vw - 24px))!important;right:12px;left:auto;max-height:calc(100dvh - 5.25rem);height:auto;--round:1.75rem;border-radius:var(--round)}
+body #glass .menuContent{padding:2rem 1.25rem 1.4rem;min-height:0;flex:none}
+body #glass nav{font-size:1.26rem;margin:1.5rem 0 2rem;line-height:1.5}
+body #glass nav button{font-size:inherit}
+body #glass nav div,body #glass .tel{font-size:.9rem}
+body #glass .menuCards button{padding:.68rem;min-height:4.7rem;font-size:.95rem}
+body #glass .menuCards img{width:3.3rem;height:3.3rem}
+body .pd-gallery{margin:1rem 0 1.6rem}
+body .pd-gallery .pd-photos{height:auto;min-height:0;width:100%;aspect-ratio:1}
+body .pd-gallery .pd-gallery-foot{margin-top:1rem}
+body .pd-info .pd-heading h1{margin:.75rem 0 1rem}
+body .pd-info .pd-heading .pd-summary{line-height:1.5;margin:0 0 .65rem}
+body .pd-info .pd-heading .pd-tools{top:1.9rem}
+body:has(dialog:is(.sheet,.navPop,.pd-dialog)[open]){overflow:hidden}
+body:has(dialog:is(.sheet,.navPop)[open])::after,body dialog.pd-dialog[open]::backdrop{content:'';position:fixed;inset:0;z-index:63;background:#15212835!important;backdrop-filter:blur(5px)!important;-webkit-backdrop-filter:blur(5px)!important;animation:veilIn .26s both}
+body:has(dialog:is(.sheet,.navPop).leaving)::after,body dialog.pd-dialog.leaving::backdrop{animation:veilOut .26s both}
+body dialog:is(.sheet,.navPop,.pd-dialog)[open].mobilePanel,body dialog.sheet[open].mobilePanel:has(#prefs){
+ --cap:calc(100dvh - 7.6rem);position:fixed!important;inset:auto 0 0!important;width:100%!important;max-width:none!important;margin:0!important;height:auto!important;max-height:var(--cap)!important;display:flex!important;flex-direction:column;overflow:visible!important;border-radius:1.5rem 1.5rem 0 0;padding:1.25rem 1.15rem max(1.35rem,env(safe-area-inset-bottom));clip-path:none!important;animation:risePanel .38s cubic-bezier(.22,.75,.22,1) both!important}
+body dialog[open].mobilePanel.leaving:is(.pd-dialog,.sheet,.navPop),body dialog.sheet[open].mobilePanel.leaving:has(#prefs){animation:sinkPanel .28s ease-in both!important}
+body dialog.mobilePanel[open] :is(header,.sheetBody,.popScroll,.pd-dialog-inner,.pd-dialog-content){animation:none!important;min-height:0}
+body dialog.mobilePanel[open] :is(.sheetBody,.popScroll,.pd-dialog-inner,.pd-dialog-content){height:auto!important;max-height:none;flex:0 1 auto}
+body dialog.mobilePanel[open] :is(.sheetBody,.popScroll,.pd-dialog-content){overflow:auto;overscroll-behavior:contain}
+body dialog.mobilePanel[open] :is(header,.pd-dialog-head){position:static;height:auto;flex:none;margin:0 0 1rem}
+body dialog.pd-dialog.mobilePanel[open] .pd-dialog-head .pd-close{display:none!important}
+body dialog.mobilePanel[open]>.mobileExit{position:absolute;display:grid;place-items:center;right:1rem;top:-3.35rem;border-radius:50%;width:2.65rem;height:2.65rem;padding:0;background:white;color:#222;z-index:4}
+body dialog.mobilePanel[open].pd-photo-dialog .pd-dialog-content img{height:min(100vw,calc(100dvh - 17rem));object-fit:contain}
+body dialog.mobilePanel[open]:is(.cartView,.favorites) .sheetBody{overflow:hidden;gap:1rem}
+body dialog.mobilePanel[open] :is(.cartList,.favRows){flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+body dialog.mobilePanel[open] .summary{flex:none}
+body dialog.mobilePanel[open]:has(#prefs) .sheetBody{min-height:min(25rem,calc(100dvh - 15rem))}
+@keyframes risePanel{from{transform:translateY(calc(100% + 4rem))}to{transform:none}}
+@keyframes sinkPanel{from{transform:none}to{transform:translateY(calc(100% + 4rem))}}
+@keyframes veilIn{from{opacity:0}to{opacity:1}}
+@keyframes veilOut{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){body dialog[open].mobilePanel:is(.sheet,.pd-dialog,.navPop){animation-duration:1ms!important}}
+}
+body .pd-page :is(.pd-heading h1,.buildTitle,.pd-price strong,.pd-specs strong,.pd-more summary){color:#363e48}
+body .pd-page :is(.pd-heading .pd-kicker,.pd-summary,.pd-specs span,.pd-label span,.pd-price-label,.pd-breakdown,.example){color:#697685}
+@media(min-width:768px){body .pd-gallery .pd-gallery-foot>button,body .pd-gallery .pd-gallery-foot>button:is(:hover,:focus-visible){background:white!important;color:#333!important;border-color:#d5d5d5!important}}
+@media(max-width:767px){body dialog.mobilePanel[open]{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}}
+@media(max-width:767px){
+body dialog.sheet.mobilePanel[open]:has(#query),body dialog.sheet.mobilePanel[open]:has(#prefs){inset:auto 0 0!important;width:100vw!important;max-width:100vw!important;translate:none!important}
+body:has(.mobilePanel[open]) .siteHead{z-index:60!important}
+}
+body .sheet .sheetBody :is(.line,.saved,.compareGrid>div) .removeFav{background:transparent!important;color:#363e48!important;font-size:0;display:grid;place-items:center;padding:0;transition:opacity .18s;visibility:visible}
+body .sheet .sheetBody .removeFav:before{content:'';width:16px;height:16px;background:linear-gradient(45deg,transparent 46%,currentColor 47% 53%,transparent 54%),linear-gradient(-45deg,transparent 46%,currentColor 47% 53%,transparent 54%);clip-path:circle(47%);transition:color .22s}
+body .sheet .sheetBody :is(.line,.saved,.compareGrid>div) .removeFav:hover{color:#006962!important}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){body .removeFav:hover:before{animation:crossTurn .46s cubic-bezier(.3,.1,.25,1)}}
+@keyframes crossTurn{to{transform:rotate(360deg)}}
+body .sheet .sheetBody :is(.line,.saved,.compareGrid>div):has(.undoFav:not(.undoOut)) .removeFav{opacity:0;pointer-events:none}
+body .sheet .sheetBody .undoFav{position:absolute;inset:var(--cy) var(--cx) auto auto;transform:translateY(-50%);background:transparent;padding:0;z-index:2;animation:enterUndo .24s both}
+body .sheet .sheetBody .undoFav button{background:transparent!important;padding:0 .5rem!important;height:2.15rem;gap:.32rem;color:#006962;font-size:.81rem}
+body .sheet .sheetBody .undoFav.undoOut{animation:enterUndo .17s reverse both;pointer-events:none}
+body .compareNav .pd-gallery-foot>button:is(:hover,:focus-visible),body .pd-photo-dialog .pd-stone-action:hover{background:white!important;color:#333;border-color:#d5d5d5}
+body .sheet #sheetTitle sup{margin-left:.22em}
+@media(max-width:767px){
+body{--side:clamp(20px,6vw,32px)}
+body .pd-page{padding: .6rem var(--side) calc(10.5rem + env(safe-area-inset-bottom))}
+body header.siteHead{padding-inline:4vw}
+body dialog.mobilePanel[open]:is(.sheet,.navPop,.pd-dialog),body dialog.sheet[open].mobilePanel:has(#prefs){padding:1.75rem var(--side) max(1.6rem,env(safe-area-inset-bottom))}
+body .pd-detail .pd-checkout{padding:1rem var(--side) calc(1rem + env(safe-area-inset-bottom));grid-template-columns:1fr auto;gap:.42rem .5rem}
+body .pd-detail .pd-checkout .pd-primary{grid-column:2;grid-row:1;min-width:0;padding-inline:1.1rem;min-height:3.1rem}
+body .pd-detail .pd-price :is(strong,.pd-price-label){grid-column:1;grid-row:1;justify-self:start;white-space:nowrap}
+body .pd-detail .pd-price strong{font-size:clamp(1.2rem,5.75vw,1.58rem)}
+body .pd-detail :is(.pd-breakdown,.example){text-align:left;font-size:.79rem;justify-self:start}
+body .pd-detail .pd-breakdown{margin-top:.25rem}
+body .pd-detail .example{color:#697685}
+body .pd-gallery .pd-dots button{width:min(11vw,calc((100vw - 165px)/5))}
+body .cartList .line>div:nth-child(2)>b,body .favRows .saved .smallProduct b{padding-right:4.7rem}
+}
+@media(max-width:767px){body dialog[open].mobilePanel.mobilePanel:is(.sheet,.navPop,.pd-dialog){padding:1.75rem var(--side) max(1.6rem,env(safe-area-inset-bottom))}}
+@media(max-width:767px){body dialog.mobilePanel[open]:is(.sheet,.navPop,.pd-dialog){padding:1.75rem clamp(20px,6vw,32px) max(1.6rem,env(safe-area-inset-bottom))!important}}
 </style><script>(()=>{
 const glass=document.querySelector('#glass');
 glass.addEventListener('transitionend',e=>{if(e.target===glass&&e.propertyName==='clip-path'&&glass.classList.contains('opened'))glass.classList.add('settled')});
@@ -1308,7 +1457,8 @@ function decorate(){
  btn.append(source.querySelector('.sweep').cloneNode(true));nav.lastChild.append(btn)
  }
  const [prev,next]=nav.querySelectorAll('button');
- function sync(){let n=grid.childElementCount;if(!n)return;let step=grid.firstElementChild.offsetWidth,start=Math.round(grid.scrollLeft/step)+1,end=Math.min(n,start-1+Math.round(grid.clientWidth/step));nav.hidden=grid.scrollWidth<=grid.clientWidth+2;nav.firstChild.textContent=start+'–'+end+' из '+n;prev.disabled=grid.scrollLeft<2;next.disabled=grid.scrollWidth-grid.clientWidth-grid.scrollLeft<2}
+ function sync(){let n=grid.childElementCount;if(!n)return;
+ const title=q('#sheetTitle');let badge=title.querySelector('sup');if(!badge)badge=title.appendChild(document.createElement('sup'));if(badge.textContent!==String(n))badge.textContent=n;let step=grid.firstElementChild.offsetWidth,start=Math.round(grid.scrollLeft/step)+1,end=Math.min(n,start-1+Math.round(grid.clientWidth/step));nav.hidden=grid.scrollWidth<=grid.clientWidth+2;nav.firstChild.textContent=start+'–'+end+' из '+n;prev.disabled=grid.scrollLeft<2;next.disabled=grid.scrollWidth-grid.clientWidth-grid.scrollLeft<2}
  prev.onclick=next.onclick=e=>grid.scrollBy({left:grid.firstElementChild.offsetWidth*(e.currentTarget===prev?-1:1),behavior:'smooth'});
  grid.onscroll=sync;const observer=new ResizeObserver(()=>grid.isConnected?sync():observer.disconnect());observer.observe(grid);observer.observe(grid.firstElementChild);grid.sync=sync;sync()
  }
@@ -1319,14 +1469,16 @@ document.addEventListener('click',e=>{
  const grid=btn.closest('.compareGrid'),row=grid?btn.parentElement:btn.closest('.saved,.line');
  if(row.querySelector('.undoFav'))return;
  const note=document.createElement('div');note.className='undoFav';note.innerHTML='<button aria-label="Отменить удаление"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" pathLength="100"/></svg>Отменить</button>';row.append(note);
+ const align=()=>{let a=btn.getBoundingClientRect(),b=row.getBoundingClientRect();note.style.setProperty('--cy',(a.top-b.top+a.height/2)+'px');note.style.setProperty('--cx',(b.right-a.right)+'px')};
+ align();const ro=new ResizeObserver(()=>note.isConnected?align():ro.disconnect());ro.observe(row);
  const cancel=note.firstChild;cancel.focus({preventScroll:true});
  const timer=setTimeout(()=>{
  if(!row.isConnected)return;
- cancel.disabled=true;
+ cancel.disabled=true;ro.disconnect();
  const anim=row.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(-65%)',opacity:0}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:380,fill:'forwards',easing:'ease-in-out'});
  anim.onfinish=()=>{if(row.matches(".line"))window.cartDrop(row);else if(grid){window.finishCompare(btn.dataset.drop,row);grid.sync()}else window.finishFav(btn.dataset.drop,row)}
  },5000);
- cancel.onclick=()=>{clearTimeout(timer);note.remove();btn.focus({preventScroll:true})}
+ cancel.onclick=()=>{clearTimeout(timer);ro.disconnect();note.classList.add("undoOut");setTimeout(()=>note.remove(),175);btn.focus({preventScroll:true})}
 });
 })();
 
@@ -1361,4 +1513,10 @@ q('.sheetBody').addEventListener('wheel',e=>{
  el.frame=requestAnimationFrame(step)
 },{passive:false});
 q('.sheetBody').addEventListener('pointerdown',()=>{for(const el of document.querySelectorAll('.compareGrid,.cartList')){cancelAnimationFrame(el.frame);el.frame=0}})
-})();</script><!--endUI--></body></html>
+})();;for(const panel of document.querySelectorAll('dialog.sheet,dialog.pd-dialog,dialog.navPop')){
+ panel.classList.add('mobilePanel');
+ const btn=document.createElement('button');btn.className='mobileExit';btn.type='button';btn.setAttribute('aria-label','Закрыть');
+ btn.innerHTML='<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5L15 15M15 5L5 15"/></svg>';
+ btn.onclick=()=>panel.close();panel.append(btn)
+}
+</script><!--endUI--></body></html>
