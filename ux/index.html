@@ -10,13 +10,70 @@ body{background:#eee;font-size:15px}header,main,#guide{max-width:1440px;margin:a
 .product{display:grid;grid-template-columns:42% 1fr;gap:5%;margin-top:22px}.product h1{margin-top:3px}.photo{display:grid;place-items:center;aspect-ratio:1;background:#eee;color:#555;text-align:center;padding:6px;font-size:14px}.thumbs{display:flex;gap:8px;margin-top:8px}.thumbs .photo{width:29%;font-size:12px}.goods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:16px;margin:18px 0}.goods .item{border:0;padding:0;display:flex;flex-direction:column}.goods .row{margin-top:auto}.goods .photo{margin-bottom:10px;width:100%;max-width:250px}.line{display:grid;grid-template-columns:85px 1fr;gap:15px;align-items:start}.line .item{border:0;padding:0}.line{padding:15px 0;border-top:1px solid #ddd}
 dialog{width:min(830px,96vw);height:92dvh;border:0;padding:0;color:inherit}dialog::backdrop{background:#0007}dialog[open]{display:flex;flex-direction:column}dialog>div{padding:16px 5%;display:flex;gap:10px;flex-wrap:wrap}dialog select{flex:1;min-width:150px}#pages{overflow:auto;overscroll-behavior:contain;padding:0 6% 40px}#pages article{border-top:1px solid #ddd;padding:12px 0 26px}#pages h2{font-size:23px}#pages p{margin:4px 0 12px}body:has(dialog[open]){overflow:hidden}
 @media(max-width:950px){.product{display:block}.product>div:first-child{max-width:310px;margin:0 auto 20px}}@media(max-width:820px){aside{width:100%;max-height:none;position:static}main{display:flex;flex-direction:column}#app{width:100%}#guide{gap:7px}#guide span{flex-basis:100%}nav strong{width:100%}nav{gap:2px}.goods{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.goods button{padding:8px;font-size:14px}.line{grid-template-columns:65px 1fr;gap:10px}}
+#switcher{display:none}
+#pages .overview{border-top:1px solid #ddd;padding:8px 0 20px;scroll-margin:8px}
+.overview h3{margin:18px 0 5px;font-size:16px}
+.overview ul{padding-left:20px;margin-top:8px}
+.journey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.journey div{background:#f3f3f3;padding:12px}
+.journey b{display:block;margin-bottom:5px}
+.journey .across{grid-column:1/-1;text-align:center}
+#pages .contents{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:16px 0 24px}
+.contents button{text-align:left}
+.contents button:last-child{grid-column:1/-1}
+#report select{min-width:0}
+@media(max-width:820px){
+ main :is(button,input,select,textarea,summary){scroll-margin-top:58px}
+ #app nav strong{width:auto;order:-2;flex:1}
+ #app nav button:last-child{order:-1}
+ #app nav::before{content:"";flex-basis:100%;height:0}
+ #app nav button{padding:7px 4px}
+ #app nav{padding-bottom:6px}
+ #app>details{margin:10px 0}
+ #app .product>div:first-child{max-width:min(100%,32dvh)}
+ #switcher{display:grid;grid-template-columns:1fr 1fr;position:sticky;top:0;z-index:3;gap:4px;padding:6px 3%;background:#eee}
+ #switcher button{background:white;min-height:44px;padding:8px 4px}
+ #switcher [aria-pressed=true]{background:#252525;color:white}
+ body:not(.reviewing) #note,body.reviewing #app{display:none}
+ header{padding:10px 3% 6px}
+ header button,#guide button{padding:9px 8px;font-size:14px}
+ #guide{padding:3px 3% 5px}
+ #entry{flex:1;min-width:0;padding:8px 4px;font-size:16px}
+ #task{font-size:14px;min-width:0}
+ main{padding:0 3% 20px}
+ #report>div{padding:10px 5%;gap:6px}
+ #report select{flex-basis:100%;width:100%;font-size:16px}
+ #pages h2{font-size:20px}
+ #pages .contents,.journey{grid-template-columns:1fr}
+ .journey .across{text-align:left}
+ #pages .row button{flex-grow:1}
+}
 </style>
 <header><b>Brilliant24 / UX-аудит и демонстрация</b><button onclick="openAudit()">Читать весь аудит</button><button onclick="startAt(s.i)">Начать заново</button></header>
 <div id=guide><select id=entry aria-label="Точка входа"></select><button class=primary onclick="startAt(+entry.value)">Пройти сценарий</button><span id=task></span></div>
 
+<div id="switcher" role="group" aria-label="Режим просмотра">
+<button id="shopTab" aria-controls="app" aria-pressed="true" onclick="switchView(false)">Прототип</button>
+<button id="noteTab" aria-controls="note" aria-pressed="false" onclick="switchView(true)">Разбор экрана</button>
+</div>
 <main><aside id=note></aside><section id=app></section></main>
-<dialog id=report aria-label="Аудит по страницам"><div><button onclick="report.close()">Вернуться к демонстрации</button><select id=toc aria-label="Перейти к разделу" onchange="if(this.value)document.getElementById(this.value).scrollIntoView();else pages.scrollTop=0"></select></div><section style="min-height:0" id=pages></section></dialog>
+<dialog id=report aria-label="UX-аудит Brilliant24"><div><button onclick="report.close()">Вернуться к демонстрации</button><select id=toc aria-label="Перейти к разделу" onchange="auditTo(this.value)"></select></div><section style="min-height:0" id=pages></section></dialog>
 <script>
+const mobile=matchMedia('(max-width:820px)')
+let shopY=0
+function setView(review){
+ document.body.classList.toggle('reviewing',review)
+ shopTab.setAttribute('aria-pressed',String(!review))
+ noteTab.setAttribute('aria-pressed',String(review))
+}
+function switchView(review){
+ if(review===document.body.classList.contains('reviewing'))return
+ if(review)shopY=scrollY
+ const target=review?Math.min(shopY,guide.getBoundingClientRect().bottom+scrollY):shopY
+ setView(review)
+ scrollTo(0,target)
+}
+mobile.addEventListener('change',()=>setView(false))
 
 const notes={
 home:['Три входа на первом экране','В шапке мобильного сайта — бриллианты, оправы и калькулятор. Баннер знакомит с отдельным камнем.','Начать можно с модели, бриллианта или суммы. Примеры работ открывают конкретную комплектацию.','budget'],
@@ -70,20 +127,20 @@ if(screen==='done')cart=[]
 if(screen==='delivery')fields={0:'Алексей',1:'0000000000',2:'Пермь'}
 }
 if(location.hash&&session>1)history.replaceState(null,'',location.href.split('#')[0])
-history.replaceState({session,s,level},'');draw()}
+history.replaceState({session,s,level},'');draw(true)}
 function jump(p,o={}){if(s.p==='config'&&s.edit&&p==='cart')draft=null;const pos=document.querySelector('#store .scroll')?.scrollLeft||0
 if(p==='help'&&!o.context)o.context=['config','stone','review','mount'].includes(s.p)?{...s,context:null}:draft
 if(p==='compare'&&s.limit){o.limit=s.limit;o.only=s.only}
 if(p==='config'&&s.p==='stone'&&o.m===undefined&&s.m!==null)draft={...s,p:'config'}
-history.replaceState({session,s,level,y:scrollY,pos},'');s={...s,...o,p,prev:s.p,i:s.i,preview:''};level++;history.pushState({session,s,level},'');draw()}
-history.scrollRestoration='manual';onpopstate=e=>{if(e.state){if(e.state.session!==session){history.replaceState({session,s,level},'');draw();return}({s,level}=e.state);draw();let area=document.querySelector("#store .scroll");if(area)area.scrollLeft=e.state.pos||0;scrollTo(0,e.state.y||0)}}
+history.replaceState({session,s,level,y:scrollY,pos},'');s={...s,...o,p,prev:s.p,i:s.i,preview:''};level++;history.pushState({session,s,level},'');draw(true)}
+history.scrollRestoration='manual';onpopstate=e=>{if(e.state){if(e.state.session!==session){history.replaceState({session,s,level},'');draw(true);return}({s,level}=e.state);draw(true);let area=document.querySelector("#store .scroll");if(area)area.scrollLeft=e.state.pos||0;scrollTo(0,e.state.y||0)}}
 function back(){if(s.p==='config'&&s.prev==='cart')draft=null;history.back()}
 function fresh(p,o={}){jump(p,{...empty,...o})}
 function begin(){draft={...s,p:'config'};jump('stones',{filters:{},match:null,g:null,shape:'Все',white:false,extra:false,table:false})}
 
 function submitDemo(){if(!cart.length||s.p!=='checkout')return;
 if(document.querySelector('#induce')?.checked){s.retry=true;draw();document.getElementById('retryMsg').scrollIntoView({block:'center'});return}
-cart=[];fields={};draft=null;session++;level=0;s={...empty,i:s.i,p:'done'};history.replaceState({session,s,level},'');draw()}
+cart=[];fields={};draft=null;session++;level=0;s={...empty,i:s.i,p:'done'};history.replaceState({session,s,level},'');draw(true)}
 function costOf(x){return (x.m===null?0:setting(x.m,x.metal))+(x.g===null?0:price(x.g))}
 function label(x){return (x.m===null?'':models[x.m]+' · '+metals[x.metal]+' · размер '+(x.size||'не выбран')+'<br>')+(x.g===null?'Камень не выбран':summaryOf(gems[x.g][4]))+'<br>'+money(costOf(x))+warning(x)}
 const link=(t,p,o={})=>go(t,p,{...empty,...o})
@@ -279,10 +336,12 @@ if(area&&document.querySelector('#store .scroll'))document.querySelector('#store
 scrollTo(0,y)
 }
 
-function draw(){
+function draw(navigate=false){
+const priorY=scrollY
+if(navigate)setView(false)
 let {p,m,g,size,gold,limit,only,extra,shape}=s,[heading,old,proposal,pic]=notes[p],ring=m!==null,h='',total=costOf(s)
 task.textContent=s.preview?'Разбор экрана · '+audit[p][0]+'. '+audit[p][1]:paths[s.i][2];entry.value=s.i
-note.innerHTML='<small>РАЗБОР ЭКРАНА</small><h2>'+(p==='config'?'Карточка кольца · '+models[m]:audit[p][0])+'</h2>'+(p==='config'&&m!==0?'<h3>Сейчас</h3>На примере REINA видно, что до выбора камня итог совпадает с ценой оправы.<h3>Что мешает</h3>Эту сумму можно принять за цену всего кольца.<h3>Предлагаю</h3>'+notes.config[2]:explain(p))+(innerWidth<=820?'<p>'+btn('К прототипу','app.scrollIntoView()')+'</p>':'');note.scrollTop=0
+note.innerHTML='<small>РАЗБОР ЭКРАНА</small><h2>'+(p==='config'?'Карточка кольца · '+models[m]:audit[p][0])+'</h2>'+(p==='config'&&m!==0?'<h3>Сейчас</h3>На примере REINA видно, что до выбора камня итог совпадает с ценой оправы.<h3>Что мешает</h3>Эту сумму можно принять за цену всего кольца.<h3>Предлагаю</h3>'+notes.config[2]:explain(p));note.scrollTop=0
 const labels={home:'главной',rings:'кольцам',config:'настройкам кольца',stone:'карточке камня',mount:'оправам',stones:'списку камней',budget:'бюджету',results:'результатам',cart:'корзине',article:'статье',search:'поиску',checkout:'оформлению',compare:'сравнению',saved:'избранному',review:'проверке',calc:'расчёту',help:'помощи',delivery:'доставке',done:'подтверждению'}
 let top='<nav><strong>Brilliant24</strong>'+link('Главная','home')+link('Кольца','rings')+link('Бриллианты','stones')+link('Поиск','search')+link('Корзина ('+cart.length+')','cart')+'</nav><details><summary>Меню и сервисы</summary>'+row(link('Сравнение','compare')+link('Избранное','saved')+link('О цвете камня','article')+link('Калькулятор','calc')+link('Подбор по сумме','budget')+link('Помощь','help')+link('Доставка','delivery'))+'</details>'
 if(draft&&!(ring&&draft.m===m&&['config','stones','stone','review'].includes(p)))top+=btn('Продолжить подбор · '+models[draft.m],"jump('config',draft)")
@@ -319,7 +378,7 @@ if(p==='calc')updateCalc();const items=[...store.querySelectorAll('.item')]
 if(['rings','mount','results','stones','search'].includes(p)&&items.length&&!s.table){let grid=document.createElement('div');grid.className='goods';items[0].before(grid);for(let el of items){grid.append(el);el.insertAdjacentHTML('afterbegin',photo(['rings','mount','search'].includes(p)||p==='results'&&!only?'Фото кольца':'Фото бриллианта'))}}
 if(s.table&&['stones','results'].includes(p)&&items.length){let wrap=document.createElement('div');wrap.className='scroll';items[0].before(wrap);wrap.innerHTML='<table><thead><tr><th>Бриллиант</th><th>Характеристики и цена</th><th>Действия</th></tr></thead><tbody>'+items.map(el=>'<tr><th>'+el.children[0].innerHTML+'</th><td>'+el.children[1].innerHTML+'</td><td>'+el.children[2].innerHTML+'</td></tr>').join('')+'</tbody></table>';items.forEach(el=>el.remove())}
 if(['home','saved','review','cart','config'].includes(p))items.slice(0,p==='cart'?cart.length:p==='saved'?fav.length:1).forEach((el,i)=>{let line=document.createElement('div');line.className='line';el.before(line);line.innerHTML=photo(p==='config'?(g===null?'Место для камня':'Фото камня'):p==='cart'&&cart[i].m===null||p==='review'&&!ring?'Фото камня':'Фото кольца');line.append(el)})
-scrollTo(0,0)}
+scrollTo(0,navigate?0:priorY)}
 entry.innerHTML=paths.map(([x],i)=>'<option value="'+i+'">'+x+'</option>').join('')
 const audit={
 home:['Главная','Покупатель знает бюджет, но ещё не выбрал модель. Дайте ему перейти к подбору по сумме с первого экрана. Баннеры и примеры работ можно оставить ниже.',0],
@@ -372,8 +431,81 @@ audit.checkout[1]='Заполните тестовые контакты и ве�
 audit.done[1]='После отправки видны номер заявки и следующий шаг. Повторный переход назад не должен открывать отправленную форму.'
 notes.done[2]='Показать номер заявки и пояснить, что подтвердит специалист. Срок ответа согласовать с магазином.'
 const explain=k=>'<h3>Сейчас</h3>'+notes[k][1]+'<h3>Что мешает</h3>'+risk[k]+'<h3>Предлагаю</h3>'+notes[k][2]
+const overview=[
+ ['map','Структура сайта и сквозная навигация',`
+ <p>Покупатель может начать с конкретного камня в рекламе, статьи из поиска или ссылки на кольцо. С каждой из этих страниц ему нужен путь к покупке и способ вернуться к своему выбору.</p>
+ <div class="journey" aria-label="Предлагаемая структура магазина">
+ <div class="across"><b>На всех страницах</b>Главная · Каталог · Поиск · Сравнение · Избранное · Корзина</div>
+ <div><b>Украшения</b>Кольца, серьги, подвески<br>↓ Модель<br>↓ Выбор камня</div>
+ <div><b>Бриллианты</b>Каталог и фильтры<br>↓ Камень<br>↓ Отдельно или с оправой</div>
+ <div><b>Помощь с выбором</b>Статьи, калькулятор, подбор по сумме<br>↓ Подходящие варианты</div>
+ <div class="across"><b>Выбранное изделие или камень</b>Проверка состава и цены → Корзина → Заявка → Подтверждение</div>
+ </div>
+ <h3>Как возвращаться</h3>
+ <ul><li><b>Из поиска.</b> Человек нашёл REINA. «Кольца» в хлебных крошках открывает категорию. «Вернуться к поиску» восстанавливает запрос и место в выдаче.</li>
+ <li><b>По прямой ссылке.</b> У покупателя нет предыдущей выдачи. В карточке даём перейти в категорию или сразу начать подбор.</li>
+ <li><b>Из другого раздела.</b> Покупатель выбрал размер, затем открыл статью. «Продолжить подбор · REINA» возвращает к его кольцу. Если он просто посмотрел другую модель, начатая сборка сохраняется.</li></ul>
+ <h3>Где искать разделы</h3>
+ <p>В шапке оставить каталог, поиск и корзину. В меню собрать категории, сравнение, избранное, калькулятор, подбор по сумме, энциклопедию и помощь. В подвале повторить контакты, мастерскую, доставку, оплату и гарантии. Нужные условия также показывать у товара и при оформлении.</p>
+ <p><b>Другие украшения.</b> Для серёг сохранить тот же путь от модели к камням. Если нужны два бриллианта, показать параметры каждого и стоимость пары. Правила подбора пары согласовать с мастерской.</p>
+ <small>В прототипе показаны кольца и бриллианты. Подвал и сценарий для серёг входят в предложение по структуре.</small>`,['search','config','article']],
+ ['return','Повторные посещения',`
+ <p>Вчера покупатель сохранил два кольца и сравнил несколько камней. Сегодня он хочет показать один вариант близкому человеку и уточнить цену. Что он увидит при возврате?</p>
+ <h3>Что сохранить</h3>
+ <p>В «Продолжить подбор» оставить последнюю незавершённую сборку. В избранном хранить каждое сохранённое сочетание модели, металла, размера и конкретного камня. В сравнении восстановить список и порядок камней.</p>
+ <h3>Если покупатель вернулся с другого устройства</h3>
+ <p>Без входа предложить сохранить выбор в этом браузере и скопировать ссылку на комплектацию без контактных данных. При наличии личного кабинета дать синхронизировать варианты после входа. Уточнить, как долго магазин сможет хранить подбор.</p>
+ <h3>Если условия изменились</h3>
+ <p>При открытии заново проверить наличие и цену. Для проданного камня оставить параметры оправы и предложить подходящую замену. При изменении цены показать прежнюю и новую сумму, разницу и запросить подтверждение до отправки заявки. Сохранение в избранном само по себе не резервирует камень.</p>
+ <small>В демо можно скопировать ссылку через «Поделиться» в карточке кольца и заменить проданный камень во втором кольце в избранном. Повторный визит показан на готовых данных. Синхронизация и хранение выбора между визитами предложены для разработки.</small>`,['saved','compare','config']],
+ ['decision','Что влияет на решение о покупке',`
+ <p>Вопросы ниже — гипотезы для проверки. Ответ стоит показывать там, где он меняет выбор покупателя.</p>
+ <h3>«Я укладываюсь в бюджет?» · Каталог</h3>
+ <p>Рядом с ценой оправы показать минимальную стоимость кольца с доступным камнем. При лимите 250 000 ₽ комплект за 252 251 ₽ показывать только по запросу, сразу указав разницу в 2 251 ₽.</p>
+ <h3>«Подойдёт ли кольцо?» · Карточка модели</h3>
+ <p>У выбора размера дать инструкцию по замеру и ссылку на условия изменения размера. У выбора камня объяснить ограничения оправы. Если нужна помощь, предложить обсудить текущую сборку с мастерской.</p>
+ <h3>«Как проверить камень и за что я плачу?» · Бриллиант и сравнение</h3>
+ <p>Связать сертификат с конкретным камнем. Дать сверить номер отчёта, размеры и характеристики. У двух похожих камней показать различия, цену за карат и комментарий геммолога, если он есть.</p>
+ <h3>«Кто изготовит и успею ли к нужной дате?» · Перед корзиной</h3>
+ <p>Показать примеры работ, условия гарантии, контакты мастерской и возможность посмотреть изделие в магазине. Разделить время изготовления и доставки в город покупателя. Если точная дата неизвестна, дать уточнить её до заявки.</p>
+ <h3>«Что я подтверждаю?» · Оформление</h3>
+ <p>До отправки повторить состав заказа и предварительную сумму. Объяснить, что заявка не требует оплаты и что ещё проверит специалист.</p>
+ <small>Условия гарантии, изменения размера, показа в магазине и сроки нужно подтвердить у Brilliant24. В прототипе они не заданы как обязательства магазина.</small>`,['results','stone','review']],
+ ['priority','Приоритеты внедрения',`
+ <p>Сначала проверить путь от любой точки входа до заявки на телефоне и компьютере. Сохранить действующие способы подбора, фильтры и калькулятор при переносе.</p>
+ <h3>1. До запуска · Навигация и оформление</h3>
+ <p>Согласовать с мастерской правила совместимости и расчёта цены. Связать категории, карточки и корзину. Предусмотреть прямой вход, возврат к выдаче, пустой поиск, недоступный камень и ошибку отправки.</p>
+ <p><b>Проверка.</b> Из рекламы открыть камень и вернуться к прежним фильтрам. Из кольца заменить камень без потери размера. После ошибки отправки сохранить поля и получить одну заявку при повторе.</p>
+ <h3>2. Следом · Помощь с выбором</h3>
+ <p>Связать расчёт с наличием, показать альтернативы при отсутствии совпадений, объяснить разницу в цене и дать передать параметры мастерской по желанию.</p>
+ <p><b>Проверка.</b> Изменить цвет в расчёте, перейти к похожим камням, увидеть отличия и вернуться к исходным параметрам.</p>
+ <h3>3. После проверки спроса · Возврат между визитами</h3>
+ <p>Оценить, как часто покупатели возвращаются к подбору. Согласовать срок хранения, синхронизацию между устройствами и повторную проверку цены.</p>
+ <p><b>Проверка.</b> Открыть сохранённый комплект на следующий день. Если камень продан, заменить его без повторной сборки кольца.</p>
+ <h3>Как проверить результат</h3>
+ <p>Сравнить до и после запуска долю переходов от расчёта к карточке камня, долю продолживших выбор после пустой выдачи и долю успешных заявок среди начавших оформление. Смотреть отдельно по устройствам и точкам входа.</p>
+ <small>Это предлагаемый порядок работ. Реальные приоритеты зависят от статистики магазина и возможностей его системы.</small>`,['calc','checkout']]
+]
+function auditTo(id){
+ toc.value=id
+ if(!id){pages.scrollTop=0;return}
+ const el=document.getElementById(id)
+ pages.scrollTop+=el.getBoundingClientRect().top-pages.getBoundingClientRect().top-8
+}
+function showOverview(){
+ toc.innerHTML='<option value="">Содержание аудита</option>'
+ pages.innerHTML='<h1>Путь покупателя на Brilliant24</h1><p>Как покупатель находит украшение, выбирает камень и возвращается к заказу. В конце — разбор каждого из '+Object.keys(audit).length+' экранов с примерами в прототипе.</p>'
+ const jumpTo=(label,id)=>btn(label,"auditTo('"+id+"')")
+ pages.innerHTML+='<div class="contents">'+overview.map(([id,label],n)=>jumpTo((n+1)+'. '+label,id)).join('')+jumpTo('Перейти к разбору экранов','screens')+'</div>'
+ overview.forEach(([id,label,html,links],n)=>{
+  toc.add(new Option((n+1)+'. '+label,id))
+  pages.insertAdjacentHTML('beforeend','<div class="overview" id="'+id+'"><h2>'+(n+1)+'. '+label+'</h2>'+html+'<h3>Связанные экраны</h3>'+row(links.map(k=>jumpTo(audit[k][0],'page-'+k)).join(''))+'</div>')
+ })
+ toc.add(new Option('Разбор экранов','screens'))
+ pages.insertAdjacentHTML('beforeend','<div id="screens"><h1>Разбор экранов</h1><p>Для каждого экрана указано, как он устроен сейчас, что может помешать покупке и что предлагаю изменить. Влияние на продажи нужно проверить по аналитике.</p><p>«Посмотреть экран» откроет пример с готовыми данными. «Пройти сценарий» запустит путь с точки входа. Оба действия начнут новую демонстрацию и сбросят тестовую корзину.</p></div>')
+}
 report.onclose=()=>{if(!report.open)pages.replaceChildren()};function openAudit(){
-toc.innerHTML='<option value="">Все страницы</option>';pages.innerHTML='<h1>Путь покупателя на Brilliant24</h1><p>Хлебные крошки показывают место в каталоге. Ссылка «Вернуться» ведёт туда, откуда пришёл покупатель, с его фильтрами и позицией в списке. При прямом входе вместо возврата доступна родительская категория.</p><p>Ниже — наблюдения по сайту и возможные затруднения. Их влияние на покупки нужно проверить по аналитике. В примерах есть предложения для разработки, часть из них показана в прототипе. «Посмотреть экран» откроет пример с готовыми данными. «Пройти сценарий» запустит весь путь с точки входа. Оба действия начнут новую демонстрацию и сбросят тестовую корзину.</p>'
+showOverview()
 Object.entries(audit).forEach(([k,[t,detail,i]],n)=>{toc.add(new Option((n+1)+'. '+t,'page-'+k));pages.insertAdjacentHTML('beforeend','<article id="page-'+k+'"><h2>'+(n+1)+'. '+t+'</h2>'+explain(k)+'<p>'+detail+'</p>'+row(btn('Посмотреть экран',"direct('"+k+"')",true)+btn('Пройти сценарий','report.close();startAt('+i+')'))+'<small>Начало маршрута · '+paths[i][0]+'</small>'+'</article>')})
 report.showModal();pages.scrollTop=0}
 const initialHash=location.hash;startAt(1)
